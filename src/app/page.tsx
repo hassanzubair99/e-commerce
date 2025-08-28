@@ -1,3 +1,140 @@
+import { Suspense } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { products } from '@/lib/products';
+import ProductCard from '@/components/ProductCard';
+import { personalizeHomepage } from '@/ai/flows/personalize-homepage';
+import { ArrowRight, Gift, ShieldCheck, Truck } from 'lucide-react';
+
+async function PersonalizedProducts() {
+  const browsingHistory = ['1', '3', '5']; // Mock browsing history
+  try {
+    const { recommendedProductIds } = await personalizeHomepage({
+      userId: 'user-123',
+      browsingHistory,
+    });
+    
+    // Ensure we have valid IDs and they are strings
+    const validIds = Array.isArray(recommendedProductIds) ? recommendedProductIds.map(String) : [];
+    
+    const recommendedProducts = products.filter((p) => validIds.includes(p.id));
+
+    if (recommendedProducts.length === 0) {
+      return null;
+    }
+
+    return (
+      <section className="py-12 md:py-24">
+        <div className="container">
+          <h2 className="mb-8 text-3xl font-bold tracking-tight font-headline text-center">
+            Recommended For You
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+            {recommendedProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  } catch (error) {
+    console.error('Failed to load personalized products:', error);
+    // Return null or a fallback UI if the AI flow fails
+    return null;
+  }
+}
+
 export default function Home() {
-  return <></>;
+  const featuredProducts = products.slice(0, 4);
+
+  return (
+    <div className="flex flex-col">
+      <section className="relative w-full h-[60vh] md:h-[80vh] bg-background">
+        <Image
+          src="https://picsum.photos/1800/1000"
+          alt="Hero image of a stylish product collection"
+          fill
+          className="object-cover object-center"
+          priority
+          data-ai-hint="fashion background"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+        <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white p-4">
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold font-headline leading-tight">
+            Effortless Style, Delivered.
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg md:text-xl font-body">
+            Discover curated collections and find your new favorite things.
+          </p>
+          <Button asChild size="lg" className="mt-8">
+            <Link href="/products">
+              Shop Now <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
+          </Button>
+        </div>
+      </section>
+
+      <section className="py-12 md:py-24 bg-card">
+        <div className="container">
+          <h2 className="mb-8 text-3xl font-bold tracking-tight font-headline text-center">
+            Featured Products
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+          <div className="text-center mt-12">
+            <Button asChild variant="outline">
+              <Link href="/products">View All Products</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <Suspense fallback={
+        <div className="container py-12 md:py-24 text-center">
+          <p>Loading recommendations...</p>
+        </div>
+      }>
+        <PersonalizedProducts />
+      </Suspense>
+
+      <section className="py-12 md:py-24 bg-secondary">
+        <div className="container">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <div className="flex flex-col items-center">
+              <Truck className="h-10 w-10 text-primary mb-4" />
+              <h3 className="text-xl font-headline font-semibold">
+                Free Shipping
+              </h3>
+              <p className="text-muted-foreground mt-2">
+                On all orders over $50. Fast and reliable delivery to your
+                door.
+              </p>
+            </div>
+            <div className="flex flex-col items-center">
+              <ShieldCheck className="h-10 w-10 text-primary mb-4" />
+              <h3 className="text-xl font-headline font-semibold">
+                Secure Payments
+              </h3>
+              <p className="text-muted-foreground mt-2">
+                Your transactions are safe with our top-tier security measures.
+              </p>
+            </div>
+            <div className="flex flex-col items-center">
+              <Gift className="h-10 w-10 text-primary mb-4" />
+              <h3 className="text-xl font-headline font-semibold">
+                Exclusive Offers
+              </h3>
+              <p className="text-muted-foreground mt-2">
+                Join our mailing list to receive special discounts and rewards.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 }
