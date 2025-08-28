@@ -8,41 +8,45 @@ import { personalizeHomepage } from '@/ai/flows/personalize-homepage';
 import { ArrowRight, Gift, ShieldCheck, Truck } from 'lucide-react';
 
 async function PersonalizedProducts() {
-  const browsingHistory = ['1', '3', '5']; // Mock browsing history
+  // Mock browsing history. In a real app, this would be dynamic.
+  const browsingHistory = ['1', '3', '5'];
+  let recommendedProducts = [];
+
   try {
     const { recommendedProductIds } = await personalizeHomepage({
       userId: 'user-123',
       browsingHistory,
     });
     
-    // Ensure we have valid IDs and they are strings
-    const validIds = Array.isArray(recommendedProductIds) ? recommendedProductIds.map(String) : [];
-    
-    const recommendedProducts = products.filter((p) => validIds.includes(p.id));
-
-    if (recommendedProducts.length === 0) {
-      return null;
+    if (recommendedProductIds && recommendedProductIds.length > 0) {
+      const validIds = recommendedProductIds.map(String);
+      recommendedProducts = products.filter((p) => validIds.includes(p.id));
     }
-
-    return (
-      <section className="py-12 md:py-24">
-        <div className="container">
-          <h2 className="mb-8 text-3xl font-bold tracking-tight font-headline text-center">
-            Recommended For You
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
-            {recommendedProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
-    );
   } catch (error) {
     console.error('Failed to load personalized products:', error);
-    // Return null or a fallback UI if the AI flow fails
+    // Fallback to a default set of popular products if AI fails
+    recommendedProducts = products.slice(4, 8);
+  }
+
+  // Don't render the section if there's nothing to show
+  if (recommendedProducts.length === 0) {
     return null;
   }
+
+  return (
+    <section className="py-12 md:py-24">
+      <div className="container">
+        <h2 className="mb-8 text-3xl font-bold tracking-tight font-headline text-center">
+          Recommended For You
+        </h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+          {recommendedProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export default function Home() {

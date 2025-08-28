@@ -32,7 +32,7 @@ export type PersonalizeHomepageInput = z.infer<typeof PersonalizeHomepageInputSc
 const PersonalizeHomepageOutputSchema = z.object({
   recommendedProductIds: z
     .array(z.string())
-    .describe('An array of product IDs recommended for the user.'),
+    .describe('An array of product IDs recommended for the user. This can be an empty array if no recommendations are found.'),
 });
 export type PersonalizeHomepageOutput = z.infer<typeof PersonalizeHomepageOutputSchema>;
 
@@ -53,9 +53,9 @@ const prompt = ai.definePrompt({
 you will provide a list of product IDs that the user might be interested in.
 
 User ID: {{{userId}}}
-Browsing History: {{#each browsingHistory}}{{{this}}}, {{/each}}
+Browsing History: {{#each browsingHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
-Based on this information, recommend a list of product IDs. Your response must be a JSON object with a single key "recommendedProductIds" which is an array of strings. For example: {"recommendedProductIds": ["1", "2", "3"]}`,
+Based on this information, recommend a list of product IDs. Your response must be a JSON object with a single key "recommendedProductIds" which is an array of strings. If no relevant recommendations can be made, return an empty array. For example: {"recommendedProductIds": ["1", "2", "3"]}`,
 });
 
 /**
@@ -69,6 +69,9 @@ const personalizeHomepageFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    if (!output) {
+      return { recommendedProductIds: [] };
+    }
+    return output;
   }
 );
