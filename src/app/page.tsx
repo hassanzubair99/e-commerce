@@ -9,12 +9,12 @@ import { getProducts } from '@/services/product-service';
 import type { Product } from '@/lib/types';
 
 async function PersonalizedProducts() {
-  const allProducts = await getProducts();
-  // Mock browsing history. In a real app, this would be dynamic.
-  const browsingHistory = ['1', '3', '5'];
   let recommendedProducts: Product[] = [];
-
   try {
+    const allProducts = await getProducts();
+    // Mock browsing history. In a real app, this would be dynamic.
+    const browsingHistory = ['1', '3', '5'];
+
     const { recommendedProductIds } = await personalizeHomepage({
       userId: 'user-123',
       browsingHistory,
@@ -32,6 +32,7 @@ async function PersonalizedProducts() {
   } catch (error) {
     console.error('Failed to load personalized products:', error);
     // Fallback to a default set of popular products if AI fails
+    const allProducts = await getProducts();
     recommendedProducts = allProducts.slice(4, 8);
   }
 

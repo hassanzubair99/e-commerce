@@ -69,7 +69,7 @@ const personalizeHomepageFlow = ai.defineFlow(
   },
   async input => {
     const llmResponse = await prompt(input);
-    const output = llmResponse.output();
+    const output = llmResponse.output;
     
     // Ensure we always return a valid output, even if the model response is empty or malformed.
     if (!output || !Array.isArray(output.recommendedProductIds)) {
