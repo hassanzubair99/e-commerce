@@ -21,6 +21,9 @@ async function PersonalizedProducts() {
     if (recommendedProductIds && recommendedProductIds.length > 0) {
       const validIds = recommendedProductIds.map(String);
       recommendedProducts = products.filter((p) => validIds.includes(p.id));
+    } else {
+      // Fallback if AI returns no recommendations
+      recommendedProducts = products.slice(4, 8);
     }
   } catch (error) {
     console.error('Failed to load personalized products:', error);

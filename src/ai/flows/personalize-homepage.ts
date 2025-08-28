@@ -55,7 +55,7 @@ you will provide a list of product IDs that the user might be interested in.
 User ID: {{{userId}}}
 Browsing History: {{#each browsingHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
-Based on this information, recommend a list of product IDs. Your response must be a JSON object with a single key "recommendedProductIds" which is an array of strings. If no relevant recommendations can be made, return an empty array. For example: {"recommendedProductIds": ["1", "2", "3"]}`,
+Based on this information, recommend a list of product IDs. Your response must be a JSON object with a single key "recommendedProductIds" which is an array of strings. For example: {"recommendedProductIds": ["1", "2", "3"]}. If no relevant recommendations can be made, you MUST return an empty array for "recommendedProductIds".`,
 });
 
 /**
