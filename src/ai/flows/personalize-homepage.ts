@@ -55,8 +55,7 @@ you will provide a list of product IDs that the user might be interested in.
 User ID: {{{userId}}}
 Browsing History: {{#each browsingHistory}}{{{this}}}, {{/each}}
 
-Based on this information, recommend a list of product IDs.  Respond ONLY with a list of product IDs.  Do not include
-any other text.  The product ID list should be comma-separated.`,
+Based on this information, recommend a list of product IDs. Your response must be a JSON object with a single key "recommendedProductIds" which is an array of strings. For example: {"recommendedProductIds": ["1", "2", "3"]}`,
 });
 
 /**
@@ -70,8 +69,6 @@ const personalizeHomepageFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    // Split the comma-separated list of product IDs into an array
-    const recommendedProductIds = output!.recommendedProductIds;
-    return {recommendedProductIds};
+    return output!;
   }
 );
