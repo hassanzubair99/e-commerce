@@ -22,7 +22,7 @@ const PersonalizeHomepageInputSchema = z.object({
   userId: z.string().describe('The ID of the user.'),
   browsingHistory: z
     .array(z.string())
-    .describe('An array of product IDs representing the user\'s browsing history.'),
+    .describe("An array of product IDs representing the user's browsing history."),
 });
 export type PersonalizeHomepageInput = z.infer<typeof PersonalizeHomepageInputSchema>;
 
@@ -68,10 +68,14 @@ const personalizeHomepageFlow = ai.defineFlow(
     outputSchema: PersonalizeHomepageOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    if (!output) {
+    const llmResponse = await prompt(input);
+    const output = llmResponse.output();
+    
+    // Ensure we always return a valid output, even if the model response is empty or malformed.
+    if (!output || !Array.isArray(output.recommendedProductIds)) {
       return { recommendedProductIds: [] };
     }
+
     return output;
   }
 );
