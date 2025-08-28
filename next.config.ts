@@ -51,6 +51,12 @@ const nextConfig: NextConfig = {
         hostname: 'placeimg.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.pexels.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },

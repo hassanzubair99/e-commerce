@@ -3,6 +3,16 @@ import { unstable_cache as cache } from 'next/cache';
 
 const API_URL = 'https://api.escuelajs.co/api/v1/products';
 
+const isValidImageUrl = (url: string): boolean => {
+    try {
+        const parsedUrl = new URL(url);
+        const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif'];
+        return imageExtensions.some(ext => parsedUrl.pathname.toLowerCase().endsWith(ext));
+    } catch (e) {
+        return false;
+    }
+}
+
 export const getProducts = cache(
   async (): Promise<Product[]> => {
     try {
@@ -13,10 +23,12 @@ export const getProducts = cache(
       const products: Product[] = await response.json();
       
       // The API returns image URLs that are not properly formatted JSON strings.
-      // This will clean up the image URLs.
+      // This will clean up the image URLs and filter for valid ones.
       return products.map(p => ({
         ...p,
-        images: p.images.map(img => img.replace(/[\["\]]/g, '')).filter(img => img.startsWith('https://')),
+        images: p.images
+          .map(img => img.replace(/[\["\]]/g, ''))
+          .filter(img => img.startsWith('https://') && isValidImageUrl(img)),
         // The API doesn't provide stock, so we'll mock it for now.
         stock: Math.floor(Math.random() * 100) + 1,
       }));
