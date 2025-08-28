@@ -2,15 +2,17 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { products } from '@/lib/products';
 import ProductCard from '@/components/ProductCard';
 import { personalizeHomepage } from '@/ai/flows/personalize-homepage';
 import { ArrowRight, Gift, ShieldCheck, Truck } from 'lucide-react';
+import { getProducts } from '@/services/product-service';
+import type { Product } from '@/lib/types';
 
 async function PersonalizedProducts() {
+  const allProducts = await getProducts();
   // Mock browsing history. In a real app, this would be dynamic.
   const browsingHistory = ['1', '3', '5'];
-  let recommendedProducts = [];
+  let recommendedProducts: Product[] = [];
 
   try {
     const { recommendedProductIds } = await personalizeHomepage({
@@ -20,15 +22,17 @@ async function PersonalizedProducts() {
     
     if (recommendedProductIds && recommendedProductIds.length > 0) {
       const validIds = recommendedProductIds.map(String);
-      recommendedProducts = products.filter((p) => validIds.includes(p.id));
-    } else {
+      recommendedProducts = allProducts.filter((p) => validIds.includes(p.id.toString()));
+    }
+    
+    if(recommendedProducts.length === 0) {
       // Fallback if AI returns no recommendations
-      recommendedProducts = products.slice(4, 8);
+      recommendedProducts = allProducts.slice(4, 8);
     }
   } catch (error) {
     console.error('Failed to load personalized products:', error);
     // Fallback to a default set of popular products if AI fails
-    recommendedProducts = products.slice(4, 8);
+    recommendedProducts = allProducts.slice(4, 8);
   }
 
   // Don't render the section if there's nothing to show
@@ -52,7 +56,8 @@ async function PersonalizedProducts() {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const products = await getProducts();
   const featuredProducts = products.slice(0, 4);
 
   return (

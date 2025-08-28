@@ -1,4 +1,4 @@
-import { products } from '@/lib/products';
+import { getProduct, getProducts } from '@/services/product-service';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import {
@@ -26,7 +26,7 @@ export async function generateMetadata(
   { params }: Props,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
-  const product = products.find((p) => p.id === params.id);
+  const product = await getProduct(params.id);
  
   if (!product) {
     return {
@@ -35,20 +35,21 @@ export async function generateMetadata(
   }
  
   return {
-    title: product.name,
+    title: product.title,
     description: product.description,
   }
 }
 
-export default function ProductDetailPage({ params }: Props) {
-  const product = products.find((p) => p.id === params.id);
+export default async function ProductDetailPage({ params }: Props) {
+  const product = await getProduct(params.id);
 
   if (!product) {
     notFound();
   }
-
-  const relatedProducts = products
-    .filter((p) => p.category === product.category && p.id !== product.id)
+  
+  const allProducts = await getProducts();
+  const relatedProducts = allProducts
+    .filter((p) => p.category.name === product.category.name && p.id !== product.id)
     .slice(0, 4);
 
   return (
@@ -62,7 +63,7 @@ export default function ProductDetailPage({ params }: Props) {
                   <div className="aspect-square relative bg-secondary rounded-lg">
                     <Image
                       src={img}
-                      alt={`${product.name} image ${index + 1}`}
+                      alt={`${product.title} image ${index + 1}`}
                       fill
                       className="object-cover rounded-lg"
                       sizes="(max-width: 768px) 100vw, 50vw"
@@ -78,8 +79,8 @@ export default function ProductDetailPage({ params }: Props) {
         </div>
         <div className="flex flex-col gap-4">
           <div>
-            <p className="text-sm text-muted-foreground font-medium">{product.category}</p>
-            <h1 className="text-3xl md:text-4xl font-bold font-headline">{product.name}</h1>
+            <p className="text-sm text-muted-foreground font-medium">{product.category.name}</p>
+            <h1 className="text-3xl md:text-4xl font-bold font-headline">{product.title}</h1>
           </div>
           <p className="text-3xl font-bold">${product.price.toFixed(2)}</p>
           
@@ -115,4 +116,12 @@ export default function ProductDetailPage({ params }: Props) {
       )}
     </div>
   );
+}
+
+export async function generateStaticParams() {
+  const products = await getProducts();
+ 
+  return products.map((product) => ({
+    id: product.id.toString(),
+  }));
 }

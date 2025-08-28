@@ -18,9 +18,10 @@ import { Input } from '../ui/input';
 
 const navLinks = [
   { href: '/products', label: 'All Products' },
-  { href: '/products?category=Apparel', label: 'Apparel' },
-  { href: '/products?category=Accessories', label: 'Accessories' },
-  { href: '/products?category=Tech', label: 'Tech' },
+  { href: '/products?category=Clothes', label: 'Clothes' },
+  { href: '/products?category=Electronics', label: 'Electronics' },
+  { href: '/products?category=Shoes', label: 'Shoes' },
+  { href: '/products?category=Miscellaneous', label: 'Other' },
 ];
 
 export default function Header() {

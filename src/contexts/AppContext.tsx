@@ -8,13 +8,13 @@ interface AppContextType {
   cart: CartItem[];
   wishlist: Product[];
   addToCart: (product: Product, quantity: number) => void;
-  removeFromCart: (productId: string) => void;
-  updateCartQuantity: (productId: string, quantity: number) => void;
+  removeFromCart: (productId: number) => void;
+  updateCartQuantity: (productId: number, quantity: number) => void;
   clearCart: () => void;
   getCartTotal: () => number;
-  isInCart: (productId: string) => boolean;
+  isInCart: (productId: number) => boolean;
   toggleWishlist: (product: Product) => void;
-  isInWishlist: (productId: string) => boolean;
+  isInWishlist: (productId: number) => boolean;
   cartCount: number;
   wishlistCount: number;
 }
@@ -57,11 +57,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
     toast({
       title: 'Added to cart',
-      description: `${product.name} has been added to your cart.`,
+      description: `${product.title} has been added to your cart.`,
     });
   }, [toast]);
 
-  const removeFromCart = useCallback((productId: string) => {
+  const removeFromCart = useCallback((productId: number) => {
     setCart((prevCart) => prevCart.filter((item) => item.id !== productId));
     toast({
       title: 'Removed from cart',
@@ -70,7 +70,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [toast]);
 
-  const updateCartQuantity = useCallback((productId: string, quantity: number) => {
+  const updateCartQuantity = useCallback((productId: number, quantity: number) => {
     setCart((prevCart) =>
       prevCart.map((item) =>
         item.id === productId ? { ...item, quantity } : item
@@ -86,7 +86,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0);
   }, [cart]);
 
-  const isInCart = useCallback((productId: string) => {
+  const isInCart = useCallback((productId: number) => {
     return cart.some((item) => item.id === productId);
   }, [cart]);
 
@@ -96,20 +96,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (isInWishlist) {
         toast({
           title: 'Removed from wishlist',
-          description: `${product.name} has been removed from your wishlist.`,
+          description: `${product.title} has been removed from your wishlist.`,
         });
         return prevWishlist.filter((item) => item.id !== product.id);
       } else {
         toast({
           title: 'Added to wishlist',
-          description: `${product.name} has been added to your wishlist.`,
+          description: `${product.title} has been added to your wishlist.`,
         });
         return [...prevWishlist, product];
       }
     });
   }, [toast]);
 
-  const isInWishlist = useCallback((productId: string) => {
+  const isInWishlist = useCallback((productId: number) => {
     return wishlist.some((item) => item.id === productId);
   }, [wishlist]);
 

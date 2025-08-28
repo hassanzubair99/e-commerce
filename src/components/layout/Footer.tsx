@@ -2,8 +2,11 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Logo from '../Logo';
+import { getCategories } from '@/services/product-service';
 
-export default function Footer() {
+export default async function Footer() {
+  const categories = await getCategories();
+  
   return (
     <footer className="bg-secondary text-secondary-foreground border-t">
       <div className="container py-12">
@@ -17,10 +20,9 @@ export default function Footer() {
           <div>
             <h3 className="font-headline font-semibold mb-4">Shop</h3>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/products?category=Apparel" className="hover:text-primary">Apparel</Link></li>
-              <li><Link href="/products?category=Accessories" className="hover:text-primary">Accessories</Link></li>
-              <li><Link href="/products?category=Tech" className="hover:text-primary">Tech</Link></li>
-              <li><Link href="/products?category=Home+Goods" className="hover:text-primary">Home Goods</Link></li>
+              {categories.slice(0,4).map(category => (
+                 <li key={category}><Link href={`/products?category=${category}`} className="hover:text-primary">{category}</Link></li>
+              ))}
             </ul>
           </div>
           <div>

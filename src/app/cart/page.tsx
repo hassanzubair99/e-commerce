@@ -41,17 +41,23 @@ export default function CartPage() {
           {cart.map((item) => (
             <Card key={item.id} className="flex items-center p-4">
               <div className="relative h-24 w-24 rounded-md overflow-hidden">
-                <Image
-                  src={item.images[0]}
-                  alt={item.name}
-                  fill
-                  className="object-cover"
-                  data-ai-hint="cart item"
-                />
+                {item.images?.[0] ? (
+                  <Image
+                    src={item.images[0]}
+                    alt={item.title}
+                    fill
+                    className="object-cover"
+                    data-ai-hint="cart item"
+                  />
+                ) : (
+                    <div className="w-full h-full bg-secondary flex items-center justify-center">
+                        <span className="text-muted-foreground text-xs">No Image</span>
+                    </div>
+                )}
               </div>
               <div className="flex-1 ml-4">
                 <Link href={`/products/${item.id}`}>
-                  <h3 className="font-semibold font-headline">{item.name}</h3>
+                  <h3 className="font-semibold font-headline">{item.title}</h3>
                 </Link>
                 <p className="text-sm text-muted-foreground">
                   ${item.price.toFixed(2)}
@@ -72,7 +78,7 @@ export default function CartPage() {
                       variant="ghost"
                       size="icon"
                       onClick={() => updateCartQuantity(item.id, item.quantity + 1)}
-                       disabled={item.quantity >= item.stock}
+                       disabled={item.quantity >= (item.stock || 100)}
                       className="h-8 w-8"
                     >
                       <Plus className="h-4 w-4" />

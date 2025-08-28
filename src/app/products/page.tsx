@@ -1,4 +1,3 @@
-import { products } from '@/lib/products';
 import ProductCard from '@/components/ProductCard';
 import {
   Select,
@@ -8,6 +7,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Metadata } from 'next';
+import { getProducts, getCategories } from '@/services/product-service';
 
 export const metadata: Metadata = {
   title: 'All Products',
@@ -19,32 +19,29 @@ type SearchParams = {
   sort?: string;
 };
 
-export default function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
 
-  let filteredProducts = [...products];
+  let products = await getProducts();
 
   if (searchParams.category) {
-    filteredProducts = filteredProducts.filter(p => p.category === searchParams.category);
+    products = products.filter(p => p.category.name === searchParams.category);
   }
 
   if (searchParams.sort) {
     switch (searchParams.sort) {
       case 'price-asc':
-        filteredProducts.sort((a, b) => a.price - b.price);
+        products.sort((a, b) => a.price - b.price);
         break;
       case 'price-desc':
-        filteredProducts.sort((a, b) => b.price - a.price);
+        products.sort((a, b) => b.price - a.price);
         break;
       case 'name-asc':
-        filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+        products.sort((a, b) => a.title.localeCompare(b.title));
         break;
     }
   }
 
-  const categories = [...new Set(products.map(p => p.category))];
-
-  // We are not implementing the filtering logic for this UI-only version
-  // This is a placeholder for how it could be implemented with query params
+  const categories = await getCategories();
   
   return (
     <div className="container py-8 md:py-12">
@@ -58,7 +55,7 @@ export default function ProductsPage({ searchParams }: { searchParams: SearchPar
       </div>
 
       <div className="flex justify-between items-center mb-8">
-        <p className="text-sm text-muted-foreground">{filteredProducts.length} products</p>
+        <p className="text-sm text-muted-foreground">{products.length} products</p>
         <div className="flex gap-4">
           {/* <Select>
             <SelectTrigger className="w-[180px]">
@@ -84,7 +81,7 @@ export default function ProductsPage({ searchParams }: { searchParams: SearchPar
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
-        {filteredProducts.map((product) => (
+        {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>

@@ -11,9 +11,10 @@ export function ProductActions({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const { addToCart, toggleWishlist, isInWishlist } = useAppContext();
   const isWishlisted = isInWishlist(product.id);
+  const stock = product.stock || 100;
 
   const handleQuantityChange = (amount: number) => {
-    setQuantity((prev) => Math.max(1, Math.min(product.stock, prev + amount)));
+    setQuantity((prev) => Math.max(1, Math.min(stock, prev + amount)));
   };
 
   return (
@@ -35,13 +36,13 @@ export function ProductActions({ product }: { product: Product }) {
             variant="ghost"
             size="icon"
             onClick={() => handleQuantityChange(1)}
-            disabled={quantity >= product.stock}
+            disabled={quantity >= stock}
             className="h-10 w-10"
           >
             <Plus className="h-4 w-4" />
           </Button>
         </div>
-         <p className="text-sm text-muted-foreground">{product.stock} in stock</p>
+         <p className="text-sm text-muted-foreground">{stock} in stock</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 mt-6">

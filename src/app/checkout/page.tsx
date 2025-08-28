@@ -9,6 +9,7 @@ import { useAppContext } from '@/contexts/AppContext';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function CheckoutPage() {
   const { cart, getCartTotal, clearCart } = useAppContext();
@@ -115,10 +116,16 @@ export default function CheckoutPage() {
               {cart.map(item => (
                 <div key={item.id} className="flex items-center gap-4">
                   <div className="relative h-16 w-16 rounded-md overflow-hidden border">
-                    <Image src={item.images[0]} alt={item.name} fill className="object-cover" />
+                    {item.images?.[0] ? (
+                      <Image src={item.images[0]} alt={item.title} fill className="object-cover" />
+                    ): (
+                       <div className="w-full h-full bg-secondary flex items-center justify-center">
+                          <span className="text-muted-foreground text-xs">No Image</span>
+                       </div>
+                    )}
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold">{item.name}</p>
+                    <p className="font-semibold">{item.title}</p>
                     <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
                   </div>
                   <p className="font-semibold">${(item.price * item.quantity).toFixed(2)}</p>
