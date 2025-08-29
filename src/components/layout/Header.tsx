@@ -1,100 +1,95 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, Search, ShoppingBag, User } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/Logo';
 import { useAppContext } from '@/contexts/AppContext';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '../ui/input';
 import { ThemeSwitcher } from '../ThemeSwitcher';
-import BubbleMenu from '../BubbleMenu';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 
 const navLinks = [
   {
     label: 'All Products',
     href: '/products',
-    ariaLabel: 'All Products',
-    rotation: -8,
-    hoverStyles: { bgColor: '#3b82f6', textColor: '#ffffff' },
   },
   {
     label: 'Clothes',
     href: '/products?category=Clothes',
-    ariaLabel: 'Clothes',
-    rotation: 8,
-    hoverStyles: { bgColor: '#10b981', textColor: '#ffffff' },
   },
   {
     label: 'Electronics',
     href: '/products?category=Electronics',
-    ariaLabel: 'Electronics',
-    rotation: 8,
-    hoverStyles: { bgColor: '#f59e0b', textColor: '#ffffff' },
   },
   {
     label: 'Shoes',
     href: '/products?category=Shoes',
-    ariaLabel: 'Shoes',
-    rotation: 8,
-    hoverStyles: { bgColor: '#ef4444', textColor: '#ffffff' },
   },
   {
     label: 'Other',
     href: '/products?category=Miscellaneous',
-    ariaLabel: 'Other',
-    rotation: -8,
-    hoverStyles: { bgColor: '#8b5cf6', textColor: '#ffffff' },
   },
 ];
 
 export default function Header() {
   const { cartCount, wishlistCount } = useAppContext();
-  const isMobile = useIsMobile();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
-        {isMobile && (
-          <div className="md:hidden w-full">
-            <BubbleMenu
-              logo={<Logo />}
-              items={navLinks}
-              menuAriaLabel="Toggle navigation"
-              useFixedPosition={true}
-            />
-          </div>
-        )}
+        <div className="mr-4 hidden md:flex">
+          <Logo />
+        </div>
+        
+        <nav className="hidden md:flex md:items-center md:gap-6 text-sm font-medium">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-foreground/70 transition-colors hover:text-foreground"
+              >
+                {link.label}
+              </Link>
+            ))}
+        </nav>
+        
+        <div className="md:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu />
+                <span className="sr-only">Toggle Menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left">
+                <div className="p-4">
+                  <Logo />
+                </div>
+                <nav className="grid gap-4 p-4 text-lg font-medium">
+                     {navLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className="text-foreground/70 transition-colors hover:text-foreground"
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
 
-        {!isMobile && (
-          <>
-            <div className="mr-4 hidden md:flex">
-              <Logo />
-            </div>
-            <div className="flex flex-1 items-center justify-between md:justify-center">
-              <nav className="hidden md:flex md:items-center md:gap-6 text-sm">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="font-medium text-foreground/70 transition-colors hover:text-foreground"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-          </>
-        )}
 
-        <div className="flex items-center justify-end gap-1 md:gap-2 ml-auto">
+        <div className="flex flex-1 items-center justify-end gap-2">
           <div className="hidden md:flex items-center gap-2 border rounded-md px-2">
             <Search className="h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
               placeholder="Search..."
-              className="border-0 focus-visible:ring-0 shadow-none h-8"
+              className="border-0 focus-visible:ring-0 shadow-none h-8 w-40"
             />
           </div>
           <ThemeSwitcher />
@@ -128,14 +123,12 @@ export default function Header() {
             </Link>
           </Button>
 
-          <div className="hidden md:flex">
-            <Button variant="ghost" size="icon" asChild>
+          <Button variant="ghost" size="icon" asChild>
               <Link href="/account">
                 <User className="h-5 w-5" />
                 <span className="sr-only">Account</span>
               </Link>
-            </Button>
-          </div>
+          </Button>
         </div>
       </div>
     </header>
