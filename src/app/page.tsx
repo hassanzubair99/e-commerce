@@ -1,64 +1,9 @@
-import { Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import ProductCard from '@/components/ProductCard';
-import { personalizeHomepage } from '@/ai/flows/personalize-homepage';
 import { ArrowRight, Gift, ShieldCheck, Truck } from 'lucide-react';
 import { getProducts } from '@/services/product-service';
-import type { Product } from '@/lib/types';
-
-async function PersonalizedProducts() {
-  let recommendedProducts: Product[] = [];
-  try {
-    const allProducts = await getProducts();
-    const allProductIds = allProducts.map(p => p.id.toString());
-    
-    // Mock browsing history. In a real app, this would be dynamic.
-    const browsingHistory = ['esc-1', 'esc-3', 'fsa-5'];
-
-    const { recommendedProductIds } = await personalizeHomepage({
-      userId: 'user-123',
-      browsingHistory,
-      allProductIds,
-    });
-    
-    if (recommendedProductIds && recommendedProductIds.length > 0) {
-      const validIds = recommendedProductIds.map(String);
-      recommendedProducts = allProducts.filter((p) => validIds.includes(p.id.toString()));
-    }
-    
-    if(recommendedProducts.length === 0) {
-      // Fallback if AI returns no recommendations or invalid ones
-      recommendedProducts = allProducts.slice(4, 8);
-    }
-  } catch (error) {
-    console.error('Failed to load personalized products:', error);
-    // Fallback to a default set of popular products if AI fails
-    const allProducts = await getProducts();
-    recommendedProducts = allProducts.slice(4, 8);
-  }
-
-  // Don't render the section if there's nothing to show
-  if (recommendedProducts.length === 0) {
-    return null;
-  }
-
-  return (
-    <section className="py-12 md:py-24">
-      <div className="container">
-        <h2 className="mb-8 text-3xl font-bold tracking-tight font-headline text-center">
-          Recommended For You
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
-          {recommendedProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export default async function Home() {
   const products = await getProducts();
@@ -108,14 +53,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
-      <Suspense fallback={
-        <div className="container py-12 md:py-24 text-center">
-          <p>Loading recommendations...</p>
-        </div>
-      }>
-        <PersonalizedProducts />
-      </Suspense>
 
       <section className="py-12 md:py-24 bg-secondary">
         <div className="container">
