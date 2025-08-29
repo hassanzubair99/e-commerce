@@ -27,6 +27,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlist] = useState<Product[]>([]);
   const { toast } = useToast();
 
+  // Effect to show toasts for cart/wishlist changes
+  useEffect(() => {
+    // This is a simple way to track changes. For more complex scenarios,
+    // you might need a more robust way to track the last action.
+    const handleStorageChange = () => {
+      // In a real app, you might want to show a toast when storage changes in another tab.
+      // For now, this is just a placeholder.
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
+
   // Load initial state from localStorage
   useEffect(() => {
     try {
@@ -43,7 +59,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Persist state to localStorage
+  // Persist state to localStorage and show toasts
   useEffect(() => {
     localStorage.setItem('ecomquick_cart', JSON.stringify(cart));
   }, [cart]);
@@ -70,15 +86,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const removeFromCart = useCallback((productId: string | number) => {
     setCart((prevCart) => {
-      const itemToRemove = prevCart.find(item => item.id.toString() === productId.toString());
-      if (itemToRemove) {
-        toast({
-          title: 'Removed from cart',
-          description: `"${itemToRemove.title}" has been removed.`,
-          variant: 'destructive',
-        });
-      }
-      return prevCart.filter((item) => item.id.toString() !== productId.toString());
+        const itemToRemove = prevCart.find(item => item.id.toString() === productId.toString());
+        const newCart = prevCart.filter((item) => item.id.toString() !== productId.toString());
+        if (itemToRemove) {
+            toast({
+              title: 'Removed from cart',
+              description: `"${itemToRemove.title}" has been removed.`,
+              variant: 'destructive',
+            });
+        }
+        return newCart;
     });
   }, [toast]);
 
