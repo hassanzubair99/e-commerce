@@ -77,17 +77,39 @@ Return ONLY a comma-separated list of the 4 recommended product IDs and nothing 
       // Use the core generate function for a raw text response.
       const llmResponse = await ai.generate({
         prompt: prompt,
-        model: 'googleai/gemini-1.5-flash-latest'
+        model: 'googleai/gemini-1.5-flash-latest',
+        config: {
+          // Loosen safety settings to reduce chances of blocking.
+          // This is a common cause for unexpected/empty errors in Genkit flows.
+          safetySettings: [
+              {
+                  category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+                  threshold: 'BLOCK_NONE',
+              },
+              {
+                  category: 'HARM_CATEGORY_HARASSMENT',
+                  threshold: 'BLOCK_NONE',
+              },
+               {
+                  category: 'HARM_CATEGORY_HATE_SPEECH',
+                  threshold: 'BLOCK_NONE',
+              },
+               {
+                  category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
+                  threshold: 'BLOCK_NONE',
+              },
+          ]
+        }
       });
 
       const textResponse = llmResponse.text;
-
+      
       // Guard against empty or invalid responses from the AI.
       if (!textResponse || typeof textResponse !== 'string') {
         console.error("Invalid AI response: not a string or empty.", textResponse);
         return { recommendedProductIds: [] };
       }
-
+      
       // Parse the comma-separated string into an array of IDs.
       const parsedIds = textResponse.split(',').map(id => id.trim()).filter(id => id);
 
