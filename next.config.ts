@@ -57,6 +57,12 @@ const nextConfig: NextConfig = {
         hostname: 'www.pexels.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'fakestoreapi.in',
+        port: '',
+        pathname: '/**',
       }
     ],
   },

@@ -24,7 +24,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   let products = await getProducts();
 
   if (searchParams.category) {
-    products = products.filter(p => p.category.name === searchParams.category);
+    products = products.filter(p => {
+      const categoryName = typeof p.category === 'string' ? p.category : p.category.name;
+      return categoryName === searchParams.category;
+    });
   }
 
   if (searchParams.sort) {

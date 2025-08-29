@@ -18,6 +18,13 @@ interface ProductCardProps {
   product: Product;
 }
 
+function getCategoryName(product: Product): string {
+    if (typeof product.category === 'string') {
+        return product.category;
+    }
+    return product.category.name;
+}
+
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart, toggleWishlist, isInWishlist } = useAppContext();
   const isWishlisted = isInWishlist(product.id);
@@ -47,7 +54,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       </CardHeader>
       <CardContent className="p-4">
         <Link href={`/products/${product.id}`} className="space-y-1">
-          <p className="text-sm text-muted-foreground">{product.category.name}</p>
+          <p className="text-sm text-muted-foreground">{getCategoryName(product)}</p>
           <h3 className="font-semibold text-base truncate font-headline">{product.title}</h3>
         </Link>
       </CardContent>

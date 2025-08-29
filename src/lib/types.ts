@@ -9,9 +9,9 @@ export interface Product {
   title: string;
   price: number;
   description: string;
-  category: Category;
+  category: Category | string; // Can be a string from fakestoreapi
   images: string[];
-  stock?: number; // The API doesn't provide stock, making it optional
+  stock?: number; 
 }
 
 export interface CartItem extends Product {
