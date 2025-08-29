@@ -1,4 +1,3 @@
-import ProductCard from '@/components/ProductCard';
 import {
   Select,
   SelectContent,
@@ -8,6 +7,13 @@ import {
 } from '@/components/ui/select';
 import { Metadata } from 'next';
 import { getProducts, getCategories } from '@/services/product-service';
+import dynamic from 'next/dynamic';
+import { Suspense } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const ProductCard = dynamic(() => import('@/components/ProductCard'), {
+  loading: () => <Skeleton className="w-full h-[350px]" />,
+});
 
 export const metadata: Metadata = {
   title: 'All Products',
@@ -85,7 +91,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
+          <Suspense key={product.id} fallback={<Skeleton className="w-full h-[350px]" />}>
+            <ProductCard product={product} />
+          </Suspense>
         ))}
       </div>
     </div>

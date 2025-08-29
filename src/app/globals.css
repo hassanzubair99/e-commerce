@@ -70,9 +70,9 @@
 
 @layer utilities {
   .font-headline {
-    font-family: 'Belleza', sans-serif;
+    font-family: var(--font-belleza), sans-serif;
   }
   .font-body {
-    font-family: 'Alegreya', serif;
+    font-family: var(--font-alegreya), serif;
   }
 }
