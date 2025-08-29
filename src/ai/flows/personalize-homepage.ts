@@ -68,14 +68,20 @@ const personalizeHomepageFlow = ai.defineFlow(
     outputSchema: PersonalizeHomepageOutputSchema,
   },
   async input => {
-    const llmResponse = await prompt(input);
-    const output = llmResponse.output;
-    
-    // Ensure we always return a valid output, even if the model response is empty or malformed.
-    if (!output || !Array.isArray(output.recommendedProductIds)) {
-      return { recommendedProductIds: [] };
+    try {
+      const llmResponse = await prompt(input);
+      const output = llmResponse.output;
+      
+      // Ensure we always return a valid output, even if the model response is empty or malformed.
+      if (output && Array.isArray(output.recommendedProductIds)) {
+        return output;
+      }
+    } catch (e) {
+      // Log the error for debugging, but don't let it crash the flow.
+      console.error("Error in personalizeHomepageFlow:", e);
     }
 
-    return output;
+    // If anything goes wrong, return an empty list of recommendations.
+    return { recommendedProductIds: [] };
   }
 );
