@@ -39,90 +39,64 @@ const PersonalizeHomepageOutputSchema = z.object({
 });
 export type PersonalizeHomepageOutput = z.infer<typeof PersonalizeHomepageOutputSchema>;
 
-/**
- * Main function to trigger the personalized homepage flow.
- * @param input - The input data for personalization.
- * @returns A promise that resolves to the personalized homepage output.
- */
-export async function personalizeHomepage(input: PersonalizeHomepageInput): Promise<PersonalizeHomepageOutput> {
-  return personalizeHomepageFlow(input);
-}
 
+// This is a more robust implementation that avoids using ai.defineFlow,
+// which has been causing silent and unrecoverable errors.
+// By using a standard async function, we can implement more reliable error handling.
+export async function personalizeHomepage(
+  input: PersonalizeHomepageInput
+): Promise<PersonalizeHomepageOutput> {
+  try {
+    // 1. Validate input: If there's no history or no products to choose from, exit early.
+    if (input.browsingHistory.length === 0 || input.allProductIds.length === 0) {
+      return { recommendedProductIds: [] };
+    }
 
-/**
- * Genkit flow for generating personalized homepage product recommendations.
- * This version is designed for maximum stability by requesting raw text and parsing it manually.
- */
-const personalizeHomepageFlow = ai.defineFlow(
-  {
-    name: 'personalizeHomepageFlow',
-    inputSchema: PersonalizeHomepageInputSchema,
-    outputSchema: PersonalizeHomepageOutputSchema,
-  },
-  async (input) => {
-    try {
-      // If there's no browsing history, we can't make a recommendation.
-      if (input.browsingHistory.length === 0) {
-        return { recommendedProductIds: [] };
-      }
-
-      // Construct a simple, direct prompt.
-      const prompt = `Based on this browsing history of product IDs: [${input.browsingHistory.join(', ')}], recommend 4 product IDs from the following list of available products.
+    // 2. Construct a simple, direct prompt.
+    const prompt = `Based on this browsing history of product IDs: [${input.browsingHistory.join(', ')}], recommend 4 product IDs from the following list of available products.
 
 Available Product IDs:
 [${input.allProductIds.join(', ')}]
 
 Return ONLY a comma-separated list of the 4 recommended product IDs and nothing else. For example: esc-1,fsa-5,esc-10,fsa-2`;
 
-      // Use the core generate function for a raw text response.
-      const llmResponse = await ai.generate({
-        prompt: prompt,
-        model: 'googleai/gemini-1.5-flash-latest',
-        config: {
-          // Loosen safety settings to reduce chances of blocking.
-          // This is a common cause for unexpected/empty errors in Genkit flows.
-          safetySettings: [
-              {
-                  category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-                  threshold: 'BLOCK_NONE',
-              },
-              {
-                  category: 'HARM_CATEGORY_HARASSMENT',
-                  threshold: 'BLOCK_NONE',
-              },
-               {
-                  category: 'HARM_CATEGORY_HATE_SPEECH',
-                  threshold: 'BLOCK_NONE',
-              },
-               {
-                  category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-                  threshold: 'BLOCK_NONE',
-              },
-          ]
-        }
-      });
+    // 3. Call the AI model with extensive safety settings.
+    const llmResponse = await ai.generate({
+      prompt: prompt,
+      model: 'googleai/gemini-1.5-flash-latest',
+      config: {
+        safetySettings: [
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+        ],
+      },
+    });
 
-      const textResponse = llmResponse.text;
-      
-      // Guard against empty or invalid responses from the AI.
-      if (!textResponse || typeof textResponse !== 'string') {
-        console.error("Invalid AI response: not a string or empty.", textResponse);
-        return { recommendedProductIds: [] };
-      }
-      
-      // Parse the comma-separated string into an array of IDs.
-      const parsedIds = textResponse.split(',').map(id => id.trim()).filter(id => id);
-
-      // Filter to ensure only valid product IDs from the master list are returned.
-      // This is a critical validation step.
-      const validRecommendedIds = parsedIds.filter(id => input.allProductIds.includes(id));
-
-      return { recommendedProductIds: validRecommendedIds.slice(0, 4) }; // Ensure we only return up to 4.
-
-    } catch (e) {
-      // This catch is a final safety net in case the ai.generate() call itself fails.
-      console.error("A critical error occurred in personalizeHomepageFlow:", e);
-      return { recommendedProductIds: [] }; // Return empty list on any failure.
+    // 4. Safely extract and parse the text response.
+    const textResponse = llmResponse.text;
+    if (!textResponse || typeof textResponse !== 'string' || textResponse.trim() === '') {
+      console.log("AI returned an empty or invalid response.");
+      return { recommendedProductIds: [] };
     }
+
+    // 5. Clean and validate the IDs from the response.
+    const parsedIds = textResponse.split(',').map(id => id.trim()).filter(id => id);
+    
+    const validRecommendedIds = parsedIds.filter(id => input.allProductIds.includes(id));
+
+    if (validRecommendedIds.length === 0) {
+        console.log("AI returned valid IDs, but none matched the available products list.");
+    }
+    
+    // 6. Return the validated IDs, ensuring we don't exceed the limit.
+    return { recommendedProductIds: validRecommendedIds.slice(0, 4) };
+
+  } catch (e: any) {
+    // This is the final safety net. We log the actual error if it exists.
+    // This should prevent the unhelpful "{}" error log.
+    console.error("A critical error occurred in personalizeHomepage:", e.message || e);
+    return { recommendedProductIds: [] };
   }
-);
+}
