@@ -49,13 +49,14 @@ const prompt = ai.definePrompt({
   name: 'personalizeHomepagePrompt',
   input: {schema: PersonalizeHomepageInputSchema},
   output: {schema: PersonalizeHomepageOutputSchema},
-  prompt: `You are an expert e-commerce product recommendation system. Given a user's ID and their browsing history,
-you will provide a list of product IDs that the user might be interested in.
-
+  prompt: `You are an expert e-commerce recommendation system.
+Based on the user's browsing history, recommend a list of product IDs.
 User ID: {{{userId}}}
-Browsing History: {{#each browsingHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
+Browsing History (product IDs): {{#each browsingHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
-Based on this information, recommend a list of product IDs. Your response must be a JSON object with a single key "recommendedProductIds" which is an array of strings. For example: {"recommendedProductIds": ["1", "2", "3"]}. If no relevant recommendations can be made, you MUST return an empty array for "recommendedProductIds".`,
+Return a JSON object with a single key "recommendedProductIds" which is an array of product ID strings.
+Example: {"recommendedProductIds": ["1", "2", "3"]}.
+If no recommendations can be made, return an empty array: {"recommendedProductIds": []}.`,
 });
 
 /**
@@ -71,17 +72,19 @@ const personalizeHomepageFlow = ai.defineFlow(
     try {
       const llmResponse = await prompt(input);
       const output = llmResponse.output;
-      
-      // Ensure we always return a valid output, even if the model response is empty or malformed.
+
       if (output && Array.isArray(output.recommendedProductIds)) {
         return output;
       }
+      
+      // If output is not in the expected format, return empty.
+      return { recommendedProductIds: [] };
+
     } catch (e) {
       // Log the error for debugging, but don't let it crash the flow.
       console.error("Error in personalizeHomepageFlow:", e);
+      // If anything goes wrong, return an empty list of recommendations.
+      return { recommendedProductIds: [] };
     }
-
-    // If anything goes wrong, return an empty list of recommendations.
-    return { recommendedProductIds: [] };
   }
 );
