@@ -114,7 +114,7 @@ export default function CheckoutPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {cart.map(item => (
-                <div key={item.id} className="flex items-center gap-4">
+                <div key={item.id.toString()} className="flex items-center gap-4">
                   <div className="relative h-16 w-16 rounded-md overflow-hidden border">
                     {item.images?.[0] ? (
                       <Image src={item.images[0]} alt={item.title} fill className="object-cover" />

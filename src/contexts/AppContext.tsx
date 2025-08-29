@@ -8,13 +8,13 @@ interface AppContextType {
   cart: CartItem[];
   wishlist: Product[];
   addToCart: (product: Product, quantity: number) => void;
-  removeFromCart: (productId: number) => void;
-  updateCartQuantity: (productId: number, quantity: number) => void;
+  removeFromCart: (productId: string | number) => void;
+  updateCartQuantity: (productId: string | number, quantity: number) => void;
   clearCart: () => void;
   getCartTotal: () => number;
-  isInCart: (productId: number) => boolean;
+  isInCart: (productId: string | number) => boolean;
   toggleWishlist: (product: Product) => void;
-  isInWishlist: (productId: number) => boolean;
+  isInWishlist: (productId: string | number) => boolean;
   cartCount: number;
   wishlistCount: number;
 }
@@ -27,13 +27,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
 
   useEffect(() => {
-    const savedCart = localStorage.getItem('ecomquick_cart');
-    const savedWishlist = localStorage.getItem('ecomquick_wishlist');
-    if (savedCart) {
-      setCart(JSON.parse(savedCart));
-    }
-    if (savedWishlist) {
-      setWishlist(JSON.parse(savedWishlist));
+    try {
+      const savedCart = localStorage.getItem('ecomquick_cart');
+      const savedWishlist = localStorage.getItem('ecomquick_wishlist');
+      if (savedCart) {
+        setCart(JSON.parse(savedCart));
+      }
+      if (savedWishlist) {
+        setWishlist(JSON.parse(savedWishlist));
+      }
+    } catch (error) {
+        console.error("Failed to parse from localStorage", error);
     }
   }, []);
 
@@ -61,8 +65,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [toast]);
 
-  const removeFromCart = useCallback((productId: number) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== productId));
+  const removeFromCart = useCallback((productId: string | number) => {
+    setCart((prevCart) => prevCart.filter((item) => item.id.toString() !== productId.toString()));
     toast({
       title: 'Removed from cart',
       description: 'The item has been removed from your cart.',
@@ -70,10 +74,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [toast]);
 
-  const updateCartQuantity = useCallback((productId: number, quantity: number) => {
+  const updateCartQuantity = useCallback((productId: string | number, quantity: number) => {
     setCart((prevCart) =>
       prevCart.map((item) =>
-        item.id === productId ? { ...item, quantity } : item
+        item.id.toString() === productId.toString() ? { ...item, quantity } : item
       ).filter(item => item.quantity > 0)
     );
   }, []);
@@ -86,8 +90,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0);
   }, [cart]);
 
-  const isInCart = useCallback((productId: number) => {
-    return cart.some((item) => item.id === productId);
+  const isInCart = useCallback((productId: string | number) => {
+    return cart.some((item) => item.id.toString() === productId.toString());
   }, [cart]);
 
   const toggleWishlist = useCallback((product: Product) => {
@@ -109,8 +113,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [toast]);
 
-  const isInWishlist = useCallback((productId: number) => {
-    return wishlist.some((item) => item.id === productId);
+  const isInWishlist = useCallback((productId: string | number) => {
+    return wishlist.some((item) => item.id.toString() === productId.toString());
   }, [wishlist]);
 
   const cartCount = cart.reduce((count, item) => count + item.quantity, 0);

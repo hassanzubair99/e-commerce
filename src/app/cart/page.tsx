@@ -39,7 +39,7 @@ export default function CartPage() {
       <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
         <div className="lg:col-span-2 space-y-4">
           {cart.map((item) => (
-            <Card key={item.id} className="flex items-center p-4">
+            <Card key={item.id.toString()} className="flex items-center p-4">
               <div className="relative h-24 w-24 rounded-md overflow-hidden">
                 {item.images?.[0] ? (
                   <Image
