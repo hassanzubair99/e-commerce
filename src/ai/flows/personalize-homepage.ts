@@ -72,7 +72,7 @@ const personalizeHomepageFlow = ai.defineFlow(
   async input => {
     try {
       const llmResponse = await prompt(input);
-      const textResponse = llmResponse.text; // Get the raw text response
+      const textResponse = llmResponse.text;
       
       if (textResponse) {
         // Parse the comma-separated string into an array of IDs.
