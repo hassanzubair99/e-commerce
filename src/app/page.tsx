@@ -12,12 +12,15 @@ async function PersonalizedProducts() {
   let recommendedProducts: Product[] = [];
   try {
     const allProducts = await getProducts();
+    const allProductIds = allProducts.map(p => p.id.toString());
+    
     // Mock browsing history. In a real app, this would be dynamic.
-    const browsingHistory = ['1', '3', '5'];
+    const browsingHistory = ['esc-1', 'esc-3', 'fsa-5'];
 
     const { recommendedProductIds } = await personalizeHomepage({
       userId: 'user-123',
       browsingHistory,
+      allProductIds,
     });
     
     if (recommendedProductIds && recommendedProductIds.length > 0) {
@@ -26,7 +29,7 @@ async function PersonalizedProducts() {
     }
     
     if(recommendedProducts.length === 0) {
-      // Fallback if AI returns no recommendations
+      // Fallback if AI returns no recommendations or invalid ones
       recommendedProducts = allProducts.slice(4, 8);
     }
   } catch (error) {

@@ -23,6 +23,9 @@ const PersonalizeHomepageInputSchema = z.object({
   browsingHistory: z
     .array(z.string())
     .describe("An array of product IDs representing the user's browsing history."),
+  allProductIds: z
+    .array(z.string())
+    .describe('An array of all available product IDs for the AI to choose from.'),
 });
 export type PersonalizeHomepageInput = z.infer<typeof PersonalizeHomepageInputSchema>;
 
@@ -49,7 +52,10 @@ const prompt = ai.definePrompt({
   name: 'personalizeHomepagePrompt',
   input: {schema: PersonalizeHomepageInputSchema},
   output: {schema: PersonalizeHomepageOutputSchema},
-  prompt: `Based on this browsing history (product IDs: {{#each browsingHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}), recommend some product IDs.`,
+  prompt: `Based on this browsing history (product IDs: {{#each browsingHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}), recommend 4 product IDs from the following list of available products.
+
+Available Product IDs:
+{{#each allProductIds}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}`,
 });
 
 /**
@@ -68,7 +74,9 @@ const personalizeHomepageFlow = ai.defineFlow(
     // Ensure output and recommendedProductIds are valid before returning.
     // This prevents crashes if the AI returns a malformed or empty response.
     if (output && Array.isArray(output.recommendedProductIds)) {
-      return output;
+      // Further ensure all recommended IDs are valid strings
+      const validIds = output.recommendedProductIds.filter(id => typeof id === 'string');
+      return { recommendedProductIds: validIds };
     }
     
     // If anything goes wrong or the output is not in the expected format, 
