@@ -15,6 +15,7 @@ import { useAppContext } from '@/contexts/AppContext';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '../ui/input';
+import { ThemeSwitcher } from '../ThemeSwitcher';
 
 const navLinks = [
   { href: '/products', label: 'All Products' },
@@ -92,12 +93,12 @@ export default function Header() {
           </nav>
         </div>
 
-        <div className="flex items-center justify-end gap-2 md:gap-4">
+        <div className="flex items-center justify-end gap-1 md:gap-2">
           <div className="hidden md:flex items-center gap-2 border rounded-md px-2">
             <Search className="h-4 w-4 text-muted-foreground" />
             <Input type="search" placeholder="Search..." className="border-0 focus-visible:ring-0 shadow-none h-8" />
           </div>
-
+          <ThemeSwitcher />
           <Button variant="ghost" size="icon" className="relative" asChild>
             <Link href="/wishlist">
               <Heart className="h-5 w-5" />
