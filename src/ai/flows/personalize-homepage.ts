@@ -9,28 +9,8 @@
 
 import {z} from 'zod';
 import {ai} from '@/ai/genkit';
-import {Product} from '@/lib/types';
+import {PersonalizeHomepageInput, PersonalizeHomepageOutput} from '@/lib/types';
 
-const PersonalizeHomepageInputSchema = z.object({
-  browsingHistory: z
-    .array(z.string())
-    .describe('A list of product titles the user has recently viewed.'),
-  allProductIds: z
-    .array(z.string())
-    .describe('A list of all possible product IDs to choose from.'),
-});
-export type PersonalizeHomepageInput = z.infer<
-  typeof PersonalizeHomepageInputSchema
->;
-
-const PersonalizeHomepageOutputSchema = z.object({
-  recommendedProductIds: z
-    .array(z.string())
-    .describe('A list of recommended product IDs.'),
-});
-export type PersonalizeHomepageOutput = z.infer<
-  typeof PersonalizeHomepageOutputSchema
->;
 
 /**
  * An AI flow that personalizes the homepage based on user browsing history.

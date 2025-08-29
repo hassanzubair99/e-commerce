@@ -5,7 +5,7 @@ export const ai = genkit({
   plugins: [
     googleAI({
       // The Gemini 1.5 models are in public preview.
-      // region: 'us-central1',
+      region: 'us-central1',
     }),
   ],
   logLevel: 'debug',
