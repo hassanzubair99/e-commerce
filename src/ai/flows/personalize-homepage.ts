@@ -49,14 +49,7 @@ const prompt = ai.definePrompt({
   name: 'personalizeHomepagePrompt',
   input: {schema: PersonalizeHomepageInputSchema},
   output: {schema: PersonalizeHomepageOutputSchema},
-  prompt: `You are an expert e-commerce recommendation system.
-Based on the user's browsing history, recommend a list of product IDs.
-User ID: {{{userId}}}
-Browsing History (product IDs): {{#each browsingHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
-
-Return a JSON object with a single key "recommendedProductIds" which is an array of product ID strings.
-Example: {"recommendedProductIds": ["1", "2", "3"]}.
-If no recommendations can be made, return an empty array: {"recommendedProductIds": []}.`,
+  prompt: `Based on this browsing history (product IDs: {{#each browsingHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}), recommend some product IDs.`,
 });
 
 /**
@@ -73,6 +66,7 @@ const personalizeHomepageFlow = ai.defineFlow(
       const llmResponse = await prompt(input);
       const output = llmResponse.output;
 
+      // Ensure output and recommendedProductIds are valid before returning
       if (output && Array.isArray(output.recommendedProductIds)) {
         return output;
       }
