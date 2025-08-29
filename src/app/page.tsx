@@ -4,6 +4,64 @@ import { Button } from '@/components/ui/button';
 import ProductCard from '@/components/ProductCard';
 import { ArrowRight, Gift, ShieldCheck, Truck } from 'lucide-react';
 import { getProducts } from '@/services/product-service';
+import { Suspense } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { personalizeHomepage } from '@/ai/flows/personalize-homepage';
+import type { Product } from '@/lib/types';
+import dynamic from 'next/dynamic';
+
+// A placeholder for user browsing history.
+// In a real app, this would come from the user's session or profile.
+const FAKE_BROWSING_HISTORY = [
+  'Classic Leather Jacket',
+  'Wireless Noise-Cancelling Headphones',
+  'Smartwatch with Heart Rate Monitor',
+];
+
+const DynamicProductCard = dynamic(() => import('@/components/ProductCard'), {
+  loading: () => <Skeleton className="w-full h-[350px]" />,
+});
+
+async function PersonalizedProducts() {
+  let recommendedProducts: Product[] = [];
+  try {
+    const allProducts = await getProducts();
+    const allProductIds = allProducts.map(p => p.id.toString());
+
+    const { recommendedProductIds } = await personalizeHomepage({
+      browsingHistory: FAKE_BROWSING_HISTORY,
+      allProductIds: allProductIds,
+    });
+
+    if (recommendedProductIds.length > 0) {
+      recommendedProducts = allProducts.filter(p => recommendedProductIds.includes(p.id.toString()));
+    } else {
+      // Fallback if AI returns no recommendations
+      recommendedProducts = allProducts.slice(4, 8);
+    }
+  } catch (error) {
+    console.error('Failed to load personalized products:', error);
+    // Fallback to a default set of popular products if AI fails
+    const allProducts = await getProducts();
+    recommendedProducts = allProducts.slice(4, 8);
+  }
+
+  // Ensure we always have 4 products to show
+  if (recommendedProducts.length === 0) {
+    const allProducts = await getProducts();
+    recommendedProducts = allProducts.slice(4, 8);
+  }
+
+
+  return (
+    <>
+      {recommendedProducts.map((product) => (
+        <DynamicProductCard key={product.id} product={product} />
+      ))}
+    </>
+  )
+}
+
 
 export default async function Home() {
   const products = await getProducts();
@@ -50,6 +108,26 @@ export default async function Home() {
             <Button asChild variant="outline">
               <Link href="/products">View All Products</Link>
             </Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 md:py-24">
+        <div className="container">
+           <h2 className="mb-8 text-3xl font-bold tracking-tight font-headline text-center">
+            Recommended For You
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+             <Suspense fallback={
+                <>
+                  <Skeleton className="w-full h-[350px]" />
+                  <Skeleton className="w-full h-[350px]" />
+                  <Skeleton className="w-full h-[350px]" />
+                  <Skeleton className="w-full h-[350px]" />
+                </>
+              }>
+              <PersonalizedProducts />
+            </Suspense>
           </div>
         </div>
       </section>
