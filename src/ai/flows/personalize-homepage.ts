@@ -51,11 +51,13 @@ export async function personalizeHomepage(input: PersonalizeHomepageInput): Prom
 const prompt = ai.definePrompt({
   name: 'personalizeHomepagePrompt',
   input: {schema: PersonalizeHomepageInputSchema},
-  output: {schema: PersonalizeHomepageOutputSchema},
+  // By removing the output schema here, we get a raw text response, which is more robust.
   prompt: `Based on this browsing history (product IDs: {{#each browsingHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}), recommend 4 product IDs from the following list of available products.
 
 Available Product IDs:
-{{#each allProductIds}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}`,
+{{#each allProductIds}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
+
+Return a comma-separated list of the recommended product IDs and nothing else. For example: esc-1,fsa-5,esc-10,fsa-2`,
 });
 
 /**
@@ -68,20 +70,24 @@ const personalizeHomepageFlow = ai.defineFlow(
     outputSchema: PersonalizeHomepageOutputSchema,
   },
   async input => {
-    const llmResponse = await prompt(input);
-    const output = llmResponse.output;
-
-    // Ensure output and recommendedProductIds are valid before returning.
-    // This prevents crashes if the AI returns a malformed or empty response.
-    if (output && Array.isArray(output.recommendedProductIds)) {
-      // Further ensure all recommended IDs are valid strings
-      const validIds = output.recommendedProductIds.filter(id => typeof id === 'string');
-      return { recommendedProductIds: validIds };
+    try {
+      const llmResponse = await prompt(input);
+      const textResponse = llmResponse.text; // Get the raw text response
+      
+      if (textResponse) {
+        // Parse the comma-separated string into an array of IDs.
+        const recommendedProductIds = textResponse.split(',').map(id => id.trim()).filter(id => id);
+        
+        // Filter to ensure only valid product IDs are returned.
+        const validRecommendedIds = recommendedProductIds.filter(id => input.allProductIds.includes(id));
+        
+        return { recommendedProductIds: validRecommendedIds };
+      }
+    } catch (e) {
+      console.error("Error in personalizeHomepageFlow:", e);
     }
     
-    // If anything goes wrong or the output is not in the expected format, 
-    // log it for debugging and return an empty list of recommendations.
-    console.error("Invalid or empty output from AI in personalizeHomepageFlow:", output);
+    // If anything goes wrong, return an empty list.
     return { recommendedProductIds: [] };
   }
 );
