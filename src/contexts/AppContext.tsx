@@ -27,22 +27,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlist] = useState<Product[]>([]);
   const { toast } = useToast();
 
-  // Effect to show toasts for cart/wishlist changes
-  useEffect(() => {
-    // This is a simple way to track changes. For more complex scenarios,
-    // you might need a more robust way to track the last action.
-    const handleStorageChange = () => {
-      // In a real app, you might want to show a toast when storage changes in another tab.
-      // For now, this is just a placeholder.
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
-  }, []);
-
-
   // Load initial state from localStorage
   useEffect(() => {
     try {
@@ -59,7 +43,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Persist state to localStorage and show toasts
+  // Persist state to localStorage
   useEffect(() => {
     localStorage.setItem('ecomquick_cart', JSON.stringify(cart));
   }, [cart]);
@@ -85,18 +69,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const removeFromCart = useCallback((productId: string | number) => {
+    let itemToRemove: CartItem | undefined;
     setCart((prevCart) => {
-        const itemToRemove = prevCart.find(item => item.id.toString() === productId.toString());
-        const newCart = prevCart.filter((item) => item.id.toString() !== productId.toString());
-        if (itemToRemove) {
-            toast({
-              title: 'Removed from cart',
-              description: `"${itemToRemove.title}" has been removed.`,
-              variant: 'destructive',
-            });
-        }
-        return newCart;
+      itemToRemove = prevCart.find(item => item.id.toString() === productId.toString());
+      return prevCart.filter((item) => item.id.toString() !== productId.toString());
     });
+
+    if (itemToRemove) {
+      toast({
+        title: 'Removed from cart',
+        description: `"${itemToRemove.title}" has been removed.`,
+        variant: 'destructive',
+      });
+    }
   }, [toast]);
 
 
@@ -121,23 +106,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [cart]);
 
   const toggleWishlist = useCallback((product: Product) => {
-    setWishlist((prevWishlist) => {
-      const isInWishlist = prevWishlist.some((item) => item.id === product.id);
-      if (isInWishlist) {
-        toast({
-          title: 'Removed from wishlist',
-          description: `${product.title} has been removed from your wishlist.`,
-        });
-        return prevWishlist.filter((item) => item.id !== product.id);
-      } else {
-        toast({
-          title: 'Added to wishlist',
-          description: `${product.title} has been added to your wishlist.`,
-        });
-        return [...prevWishlist, product];
-      }
-    });
-  }, [toast]);
+    const isInWishlist = wishlist.some((item) => item.id === product.id);
+    if (isInWishlist) {
+      setWishlist((prev) => prev.filter((item) => item.id !== product.id));
+      toast({
+        title: 'Removed from wishlist',
+        description: `${product.title} has been removed from your wishlist.`,
+      });
+    } else {
+      setWishlist((prev) => [...prev, product]);
+      toast({
+        title: 'Added to wishlist',
+        description: `${product.title} has been added to your wishlist.`,
+      });
+    }
+  }, [wishlist, toast]);
 
   const isInWishlist = useCallback((productId: string | number) => {
     return wishlist.some((item) => item.id.toString() === productId.toString());
