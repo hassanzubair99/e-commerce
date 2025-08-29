@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
@@ -26,6 +27,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlist] = useState<Product[]>([]);
   const { toast } = useToast();
 
+  // Load initial state from localStorage
   useEffect(() => {
     try {
       const savedCart = localStorage.getItem('ecomquick_cart');
@@ -41,6 +43,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Persist state to localStorage
   useEffect(() => {
     localStorage.setItem('ecomquick_cart', JSON.stringify(cart));
   }, [cart]);
@@ -66,13 +69,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const removeFromCart = useCallback((productId: string | number) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id.toString() !== productId.toString()));
-    toast({
-      title: 'Removed from cart',
-      description: 'The item has been removed from your cart.',
-      variant: 'destructive',
+    setCart((prevCart) => {
+      const itemToRemove = prevCart.find(item => item.id.toString() === productId.toString());
+      if (itemToRemove) {
+        toast({
+          title: 'Removed from cart',
+          description: `"${itemToRemove.title}" has been removed.`,
+          variant: 'destructive',
+        });
+      }
+      return prevCart.filter((item) => item.id.toString() !== productId.toString());
     });
   }, [toast]);
+
 
   const updateCartQuantity = useCallback((productId: string | number, quantity: number) => {
     setCart((prevCart) =>
