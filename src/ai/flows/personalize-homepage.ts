@@ -48,20 +48,10 @@ export async function personalizeHomepage(input: PersonalizeHomepageInput): Prom
   return personalizeHomepageFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'personalizeHomepagePrompt',
-  input: {schema: PersonalizeHomepageInputSchema},
-  // By removing the output schema here, we get a raw text response, which is more robust.
-  prompt: `Based on this browsing history (product IDs: {{#each browsingHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}), recommend 4 product IDs from the following list of available products.
-
-Available Product IDs:
-{{#each allProductIds}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
-
-Return a comma-separated list of the recommended product IDs and nothing else. For example: esc-1,fsa-5,esc-10,fsa-2`,
-});
 
 /**
  * Genkit flow for generating personalized homepage product recommendations.
+ * This version is designed for maximum stability by requesting raw text and parsing it manually.
  */
 const personalizeHomepageFlow = ai.defineFlow(
   {
@@ -69,25 +59,48 @@ const personalizeHomepageFlow = ai.defineFlow(
     inputSchema: PersonalizeHomepageInputSchema,
     outputSchema: PersonalizeHomepageOutputSchema,
   },
-  async input => {
+  async (input) => {
     try {
-      const llmResponse = await prompt(input);
-      const textResponse = llmResponse.text;
-      
-      if (textResponse) {
-        // Parse the comma-separated string into an array of IDs.
-        const recommendedProductIds = textResponse.split(',').map(id => id.trim()).filter(id => id);
-        
-        // Filter to ensure only valid product IDs are returned.
-        const validRecommendedIds = recommendedProductIds.filter(id => input.allProductIds.includes(id));
-        
-        return { recommendedProductIds: validRecommendedIds };
+      // If there's no browsing history, we can't make a recommendation.
+      if (input.browsingHistory.length === 0) {
+        return { recommendedProductIds: [] };
       }
+
+      // Construct a simple, direct prompt.
+      const prompt = `Based on this browsing history of product IDs: [${input.browsingHistory.join(', ')}], recommend 4 product IDs from the following list of available products.
+
+Available Product IDs:
+[${input.allProductIds.join(', ')}]
+
+Return ONLY a comma-separated list of the 4 recommended product IDs and nothing else. For example: esc-1,fsa-5,esc-10,fsa-2`;
+
+      // Use the core generate function for a raw text response.
+      const llmResponse = await ai.generate({
+        prompt: prompt,
+        model: 'googleai/gemini-1.5-flash-latest'
+      });
+
+      const textResponse = llmResponse.text;
+
+      // Guard against empty or invalid responses from the AI.
+      if (!textResponse || typeof textResponse !== 'string') {
+        console.error("Invalid AI response: not a string or empty.", textResponse);
+        return { recommendedProductIds: [] };
+      }
+
+      // Parse the comma-separated string into an array of IDs.
+      const parsedIds = textResponse.split(',').map(id => id.trim()).filter(id => id);
+
+      // Filter to ensure only valid product IDs from the master list are returned.
+      // This is a critical validation step.
+      const validRecommendedIds = parsedIds.filter(id => input.allProductIds.includes(id));
+
+      return { recommendedProductIds: validRecommendedIds.slice(0, 4) }; // Ensure we only return up to 4.
+
     } catch (e) {
-      console.error("Error in personalizeHomepageFlow:", e);
+      // This catch is a final safety net in case the ai.generate() call itself fails.
+      console.error("A critical error occurred in personalizeHomepageFlow:", e);
+      return { recommendedProductIds: [] }; // Return empty list on any failure.
     }
-    
-    // If anything goes wrong, return an empty list.
-    return { recommendedProductIds: [] };
   }
 );
